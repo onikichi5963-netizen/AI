@@ -3,76 +3,107 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI水着フォト プロンプトジェネレーター</title>
+  <title>超リアル AI水着フォト プロンプト生成ツール</title>
   <!-- Tailwind CSS (CDN) -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    /* 選択時のアニメーション用 */
+    .option-btn { transition: all 0.2s ease-in-out; }
+    .option-btn:active { transform: scale(0.95); }
+  </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen pb-20">
+<body class="bg-slate-950 text-slate-100 min-h-screen pb-32">
 
-  <div class="max-w-md mx-auto p-4 space-y-6">
+  <div class="max-w-2xl mx-auto p-4 space-y-6">
     <!-- ヘッダー -->
-    <header class="text-center py-4">
-      <h1 class="text-xl font-bold text-pink-400">AI水着フォト プロンプト生成</h1>
-      <p class="text-xs text-slate-400 mt-1">条件を選ぶだけで最適化された英文プロンプトを生成します</p>
+    <header class="text-center py-6 border-b border-slate-800">
+      <h1 class="text-2xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-purple-400">
+        AI水着フォト プロンプト生成 v2
+      </h1>
+      <p class="text-sm text-slate-400 mt-2">最新の実写系AIモデル（Flux/SeaArt/SDXL）に最適化された高精度プロンプトを作成します。</p>
     </header>
 
     <!-- フォームエリア -->
-    <form id="promptForm" class="space-y-6">
+    <form id="promptForm" class="grid grid-cols-1 md:grid-cols-2 gap-6">
       
-      <!-- カテゴリ：水着の種類 -->
-      <section class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-        <label class="block text-sm font-semibold mb-2 text-pink-300">水着の種類</label>
-        <div class="grid grid-cols-2 gap-2" id="swimsuit-options">
-          <!-- JSで動的生成、または直書き -->
-        </div>
-      </section>
+      <!-- 左カラム：人物スペック -->
+      <div class="space-y-6">
+        <!-- カテゴリ：水着の種類 -->
+        <section class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+          <label class="block text-base font-bold mb-3 text-pink-300">1. 水着の種類 (Swimsuit)</label>
+          <div class="grid grid-cols-2 gap-2.5" id="swimsuit-options"></div>
+        </section>
 
-      <!-- カテゴリ：カラー -->
-      <section class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-        <label class="block text-sm font-semibold mb-2 text-pink-300">水着の色</label>
-        <div class="grid grid-cols-3 gap-2" id="color-options"></div>
-      </section>
+        <!-- カテゴリ：カラー -->
+        <section class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+          <label class="block text-base font-bold mb-3 text-pink-300">2. 水着の色 (Color)</label>
+          <div class="grid grid-cols-3 gap-2.5" id="color-options"></div>
+        </section>
 
-      <!-- カテゴリ：髪型 -->
-      <section class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-        <label class="block text-sm font-semibold mb-2 text-pink-300">髪型</label>
-        <div class="grid grid-cols-2 gap-2" id="hairstyle-options"></div>
-      </section>
+        <!-- カテゴリ：髪型 -->
+        <section class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+          <label class="block text-base font-bold mb-3 text-pink-300">3. 髪型 (Hairstyle)</label>
+          <div class="grid grid-cols-2 gap-2.5" id="hairstyle-options"></div>
+        </section>
+      </div>
 
-      <!-- カテゴリ：シチュエーション -->
-      <section class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-        <label class="block text-sm font-semibold mb-2 text-pink-300">場所・シーン</label>
-        <div class="grid grid-cols-2 gap-2" id="scene-options"></div>
-      </section>
+      <!-- 右カラム：構図と背景 -->
+      <div class="space-y-6">
+        <!-- カテゴリ：シチュエーション -->
+        <section class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+          <label class="block text-base font-bold mb-3 text-purple-300">4. 場所・シーン (Scene)</label>
+          <div class="grid grid-cols-1 gap-2.5" id="scene-options"></div>
+        </section>
 
-      <!-- カテゴリ：ポーズ -->
-      <section class="bg-slate-800 p-4 rounded-xl border border-slate-700">
-        <label class="block text-sm font-semibold mb-2 text-pink-300">構図・ポーズ</label>
-        <div class="grid grid-cols-2 gap-2" id="pose-options"></div>
-      </section>
+        <!-- カテゴリ：ポーズ -->
+        <section class="bg-slate-900 p-5 rounded-2xl border border-slate-800 shadow-xl">
+          <label class="block text-base font-bold mb-3 text-purple-300">5. 構図・ポーズ (Pose)</label>
+          <div class="grid grid-cols-2 gap-2.5" id="pose-options"></div>
+        </section>
+      </div>
 
     </form>
 
-    <!-- 出力エリア（画面下部固定風） -->
-    <div class="sticky bottom-4 bg-slate-800/95 backdrop-blur p-4 rounded-xl border border-pink-500/30 shadow-2xl space-y-3">
-      <div class="flex justify-between items-center">
-        <span class="text-xs text-slate-400">生成結果 (Prompt)</span>
-        <button id="copyBtn" class="bg-pink-600 hover:bg-pink-500 text-white text-xs px-3 py-1.5 rounded-lg font-bold transition">
-          コピーする
-        </button>
+    <!-- 出力エリア（画面下部固定） -->
+    <div class="fixed bottom-0 left-0 right-0 bg-slate-900/95 backdrop-blur-sm p-4 border-t border-slate-800 shadow-2xl z-50">
+      <div class="max-w-2xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-4">
+        
+        <!-- Positive Prompt 出力 -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-pink-300">プロンプト (Positive)</span>
+            <button onclick="copyText('resultOutput', 'copyBtnP')" id="copyBtnP" class="bg-pink-600 hover:bg-pink-500 text-white text-xs px-3 py-1 rounded-full transition">
+              コピー
+            </button>
+          </div>
+          <textarea id="resultOutput" readonly class="w-full h-20 bg-slate-950 border border-slate-700 rounded-lg p-2 text-[10px] font-mono text-slate-300 focus:outline-none resize-none"></textarea>
+        </div>
+
+        <!-- Negative Prompt 出力 -->
+        <div class="space-y-2">
+          <div class="flex justify-between items-center">
+            <span class="text-xs font-bold text-slate-400">ネガティブプロンプト</span>
+            <button onclick="copyText('negativeOutput', 'copyBtnN')" id="copyBtnN" class="bg-slate-700 hover:bg-slate-600 text-white text-xs px-3 py-1 rounded-full transition">
+              コピー
+            </button>
+          </div>
+          <textarea id="negativeOutput" readonly class="w-full h-20 bg-slate-950 border border-slate-700 rounded-lg p-2 text-[10px] font-mono text-slate-500 focus:outline-none resize-none"></textarea>
+        </div>
+
       </div>
-      <textarea id="resultOutput" readonly class="w-full h-24 bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs font-mono text-slate-200 focus:outline-none resize-none"></textarea>
     </div>
   </div>
 
   <script>
-    // 1. 選択肢データの定義（ここを書き換えるだけで選択肢を増やせます）
+    // --- 1. 高精度プロンプトデータ定義 ---
+    // value値には、AIが認識しやすい具体的な英語表現を複数タグで指定
     const DATA = {
       swimsuit: [
-        { label: 'ビキニ', value: 'bikini' },
-        { label: 'マイクロビキニ', value: 'micro bikini' },
-        { label: 'ワンピース', value: 'one-piece swimsuit' },
-        { label: 'ハイレグ', value: 'high leg swimsuit' }
+        { label: 'ビキニ', value: 'bikini, two-piece swimsuit' },
+        { label: 'マイクロビキニ', value: 'micro bikini, skimpy swimsuit' },
+        { label: 'ワンピース', value: 'one-piece swimsuit, sleek swimsuit' },
+        { label: 'ハイレグ', value: 'high leg swimsuit, high-cut swimsuit' },
+        { label: 'チューブトップ', value: 'bandeau bikini, strapless swimsuit' }
       ],
       color: [
         { label: '白', value: 'white' },
@@ -83,27 +114,38 @@
         { label: '水色', value: 'light blue' }
       ],
       hairstyle: [
-        { label: 'ロング', value: 'long hair' },
-        { label: 'セミロング', value: 'medium hair' },
-        { label: 'ショート', value: 'short hair' },
-        { label: 'ポニーテール', value: 'ponytail' },
+        { label: 'ロング', value: 'long hair, flowing hair' },
+        { label: 'セミロング', value: 'medium length hair' },
+        { label: 'ショート', value: 'short hair, sleek hair' },
+        { label: 'ポニーテール', value: 'ponytail, high ponytail' },
         { label: 'ツインテール', value: 'twintails' }
       ],
       scene: [
-        { label: 'ビーチ（砂浜）', value: 'tropical beach, bright sunlight, blue ocean' },
-        { label: 'ナイトプール', value: 'night pool, neon lights, glowing water' },
-        { label: 'ホテルの部屋', value: 'luxury hotel room, soft lighting, window side' },
-        { label: 'リゾートプール', value: 'resort swimming pool, palm trees, clear sky' }
+        { label: 'ビーチ（砂浜・日中）', value: 'tropical beach, bright sunlight, sparkling ocean, blue sky, summer vibe, soft sand' },
+        { label: 'ナイトプール', value: 'night pool, luxurious ambiance, neon lighting, glowing water reflection' },
+        { label: 'ホテルの部屋（窓辺）', value: 'luxury hotel room, window side, soft natural window light, indoor portrait' },
+        { label: 'リゾートプール（パームツリー）', value: 'resort swimming pool, palm trees, crystal clear water, sunny day' }
       ],
       pose: [
-        { label: '立ち姿（全身）', value: 'standing, full body' },
-        { label: '座り姿', value: 'sitting, sitting on beach' },
-        { label: '振り返り', value: 'looking back, over shoulder' },
-        { label: 'アップ（バストショット）', value: 'upper body, close-up' }
+        { label: '立ち姿（全身）', value: 'standing, full body shot, slender legs, natural posture' },
+        { label: '座り姿', value: 'sitting, sitting on beach, relaxed pose' },
+        { label: '振り返り', value: 'looking back, over shoulder pose' },
+        { label: 'アップ（バストショット）', value: 'upper body, close-up shot, shallow depth of field, bokeh' }
       ]
     };
 
-    // 現在の選択状態
+    // --- 2. 固定プロンプト（精度向上の鍵） ---
+    // 品質、リアリズム、ライティング、人物の基本設定
+    const FIXED_POSITIVE_BASE = [
+      "masterpiece", "best quality", "highly detailed", "photorealistic", "8k resolution", "raw photo", "cinematic lighting", "depth of field",
+      "1girl", "20yo beautiful Japanese woman", "realistic skin texture", "detailed face", "charming smile", "looking at viewer"
+    ];
+
+    // 破綻を防ぐネガティブプロンプト
+    const FIXED_NEGATIVE = "worst quality, low quality, illustration, 3d, 2d, painting, cartoons, sketch, bad anatomy, bad hands, extra digits, missing fingers, deformed hands, extra limbs, blurry, distorted face, fused fingers";
+
+    // --- 3. アプリの状態管理 ---
+    // 初期選択値
     const state = {
       swimsuit: DATA.swimsuit[0].value,
       color: DATA.color[0].value,
@@ -112,75 +154,77 @@
       pose: DATA.pose[0].value,
     };
 
-    // UIの動的レンダリング
+    // --- 4. UIレンダリングロジック ---
     function renderOptions(category, containerId) {
       const container = document.getElementById(containerId);
       container.innerHTML = DATA[category].map(item => {
         const isSelected = state[category] === item.value;
-        const activeClass = isSelected ? 'bg-pink-600 border-pink-500 text-white font-bold' : 'bg-slate-700 border-slate-600 text-slate-300 hover:bg-slate-650';
+        // 選択中と非選択でスタイルを切り替え
+        const activeClass = isSelected 
+          ? 'bg-gradient-to-r from-pink-600 to-purple-600 border-pink-500 text-white font-bold shadow-lg scale-105' 
+          : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700 hover:border-slate-600';
+        
         return `
           <button type="button" 
-            onclick="selectOption('${category}', '${item.value}')"
-            class="px-3 py-2 text-xs rounded-lg border text-center transition-all duration-150 ${activeClass}">
+            onclick="selectOption('${category}', '${item.value.replace(/'/g, "\\'")}')"
+            class="option-btn px-4 py-2.5 text-xs rounded-xl border text-center transition-all ${activeClass}">
             ${item.label}
           </button>
         `;
       }).join('');
     }
 
-    // 選択更新処理
+    // --- 5. イベントハンドラ ---
     function selectOption(category, value) {
       state[category] = value;
-      // 再描画
-      initUI();
-      // プロンプト再生成
-      generatePrompt();
+      updateUI();
     }
 
-    // プロンプト組み立てロジック（ベース品質タグ + 選択値）
-    function generatePrompt() {
-      const baseQuality = "masterpiece, best quality, highly detailed, 1girl, beautiful Japanese woman, realistic skin texture, detailed face, looking at viewer, smile";
-      
-      const parts = [
-        baseQuality,
-        `${state.color} ${state.swimsuit}`,
-        state.hairstyle,
-        state.scene,
-        state.pose
-      ];
-
-      const fullPrompt = parts.filter(Boolean).join(', ');
-      document.getElementById('resultOutput').value = fullPrompt;
-    }
-
-    // UI初期化
-    function initUI() {
+    // --- 6. プロンプト生成・更新ロジック ---
+    function updateUI() {
+      // 全ボタンを再描画（選択状態を反映）
       renderOptions('swimsuit', 'swimsuit-options');
       renderOptions('color', 'color-options');
       renderOptions('hairstyle', 'hairstyle-options');
       renderOptions('scene', 'scene-options');
       renderOptions('pose', 'pose-options');
+
+      // プロンプトを組み立て
+      const selectedPart = `${state.color} ${state.swimsuit}`;
+      
+      // 固定ベース ＋ 選択された要素
+      const finalPositive = [
+        ...FIXED_POSITIVE_BASE,
+        selectedPart,
+        state.hairstyle,
+        state.pose,
+        state.scene
+      ].filter(Boolean).join(', ');
+
+      // 出力欄にセット
+      document.getElementById('resultOutput').value = finalPositive;
+      document.getElementById('negativeOutput').value = FIXED_NEGATIVE;
     }
 
-    // コピー機能
-    document.getElementById('copyBtn').addEventListener('click', () => {
-      const textarea = document.getElementById('resultOutput');
+    // --- 7. ユーティリティ（コピー機能） ---
+    function copyText(textareaId, btnId) {
+      const textarea = document.getElementById(textareaId);
       textarea.select();
       navigator.clipboard.writeText(textarea.value);
       
-      const btn = document.getElementById('copyBtn');
+      const btn = document.getElementById(btnId);
       const originalText = btn.innerText;
-      btn.innerText = 'コピー完了！';
-      btn.classList.replace('bg-pink-600', 'bg-emerald-600');
+      btn.innerText = 'OK!';
+      btn.classList.replace(btnId === 'copyBtnP' ? 'bg-pink-600' : 'bg-slate-700', 'bg-emerald-600');
+      
       setTimeout(() => {
         btn.innerText = originalText;
-        btn.classList.replace('bg-emerald-600', 'bg-pink-600');
+        btn.classList.replace('bg-emerald-600', btnId === 'copyBtnP' ? 'bg-pink-600' : 'bg-slate-700');
       }, 1500);
-    });
+    }
 
-    // 初期実行
-    initUI();
-    generatePrompt();
+    // --- 初期実行 ---
+    updateUI();
   </script>
 </body>
 </html>
